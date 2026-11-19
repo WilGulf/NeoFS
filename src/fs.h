@@ -22,14 +22,14 @@
 #define FLAG_8 0b10000000
 
 struct master_block {
-    uint32_t magic;
+    uint64_t magic;
 
-    uint32_t block_size;
+    uint64_t block_size;
 
-    uint32_t bitmap_metablock;
+    uint64_t bitmap_metablock;
 
-    uint32_t first_block;
-    uint32_t block_count;
+    uint64_t first_block;
+    uint64_t block_count;
 } __attribute__((packed));
 
 struct meta_block {
@@ -38,15 +38,15 @@ struct meta_block {
 
     uint8_t is_dir;
     uint8_t flags;
-    uint32_t size;
+    uint64_t size;
 
-    uint32_t start;
-    uint32_t next;
-    uint32_t parent;
+    uint64_t start;
+    uint64_t next;
+    uint64_t parent;
 } __attribute__((packed));
 
 struct block {
-    uint32_t next;
+    uint64_t next;
 } __attribute__((packed));
 
 struct path_root {
@@ -60,27 +60,31 @@ struct path_part {
 };
 
 #define BLOCK_DATA_OFFSET (sizeof(struct block))
-extern uint32_t BLOCK_SIZE;
-extern uint32_t DATA_SIZE;
+extern uint64_t BLOCK_SIZE;
+extern uint64_t DATA_SIZE;
+
+extern uint64_t DISK_OFFSET;
+
+void seek_to(FILE *disk, uint64_t pos);
 
 int fs_init(FILE *disk);
 
 int get_master_block(struct master_block *out, FILE *disk);
-int get_meta_block(uint32_t block, struct meta_block *out, FILE *disk);
-int get_block(uint32_t block, struct block *out, FILE *disk);
+int get_meta_block(uint64_t block, struct meta_block *out, FILE *disk);
+int get_block(uint64_t block, struct block *out, FILE *disk);
 
-int set_block_on_bitmap(uint32_t block, bool state, FILE *disk);
+int set_block_on_bitmap(uint64_t block, bool state, FILE *disk);
 
-uint32_t get_next_block(uint32_t block, FILE *disk);
-uint32_t get_next_neighbour(uint32_t block, FILE *disk);
+uint64_t get_next_block(uint64_t block, FILE *disk);
+uint64_t get_next_neighbour(uint64_t block, FILE *disk);
 
-int get_free_block(uint32_t start, FILE *disk);
+int get_free_block(uint64_t start, FILE *disk);
 
-int write_block(uint32_t block, void *val, size_t total, FILE *disk);
-int read_block(uint32_t block, void *out, FILE *disk);
+int write_block(uint64_t block, void *val, size_t total, FILE *disk);
+int read_block(uint64_t block, void *out, FILE *disk);
 
 int read_file(struct meta_block *file_meta_block, void *out, FILE *disk);
-int write_file(uint32_t file_meta_block_n, void *in, size_t total, FILE *disk);
-int remove_file(uint32_t file_meta_block_n, FILE *disk);
+int write_file(uint64_t file_meta_block_n, void *in, size_t total, FILE *disk);
+int remove_file(uint64_t file_meta_block_n, FILE *disk);
 
 #endif

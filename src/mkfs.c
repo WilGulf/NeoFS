@@ -14,7 +14,7 @@
 
 int main(int argc, char **argv) {
     char *disk_path = "";
-    uint32_t target_block_size = DEFAULT_BLOCK_SIZE;
+    uint64_t target_block_size = DEFAULT_BLOCK_SIZE;
 
     for (int i = 0; i < argc; i++) {
         if (!strcmp(argv[i], "--disk") && i + 1 < argc) {
@@ -23,6 +23,10 @@ int main(int argc, char **argv) {
 
         if (!strcmp(argv[i], "--block_size") && i + 1 < argc) {
             target_block_size = atoi(argv[++i]);
+        }
+
+        if (!strcmp(argv[i], "--offset") && i + 1 < argc) {
+            DISK_OFFSET = atoi(argv[++i]);
         }
         
         if (!strcmp(argv[i], "--verbose") || !strcmp(argv[i], "-v")) {
@@ -45,23 +49,23 @@ int main(int argc, char **argv) {
         return -1;
     }
 
-    fseek(disk, DISK_SIZE - 1, SEEK_SET);
-    fputc(0, disk);
+    fseek(disk, 0, SEEK_END);
+    uint64_t size = (uint64_t)ftell(disk) - DISK_OFFSET;
 
     BLOCK_SIZE = target_block_size;
     DATA_SIZE = BLOCK_SIZE - BLOCK_DATA_OFFSET;
-    uint32_t total_blocks =  DISK_SIZE / BLOCK_SIZE;
+    uint64_t total_blocks =  DISK_SIZE / BLOCK_SIZE;
 
     struct master_block block_1;
 
     block_1.first_block = 1;
     block_1.magic = NEOFS_MAGIC;
     block_1.block_count = total_blocks;
-    printf("INFO: Total blocks on disk: %d.\n", total_blocks);
+    printf("INFO: Total blocks on disk: %llu.\n", total_blocks);
     block_1.block_size = BLOCK_SIZE;
     block_1.bitmap_metablock = 1;
 
-    fseek(disk, 0, SEEK_SET);
+    seek_to(disk, 0);
     fwrite(&block_1, 1, sizeof(block_1), disk);
 
     printf("INFO: Creating filesystem bitmap.\n");

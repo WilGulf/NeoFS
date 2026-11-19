@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <memory.h>
 
@@ -29,6 +30,10 @@ int main(int argc, char **argv) {
 
         if (!strncmp(argv[i], "trgt=", 5)) {
             target_path = argv[i] + 5;
+        }
+
+        if (!strcmp(argv[i], "--offset") && i + 1 < argc) {
+            DISK_OFFSET = atoi(argv[++i]);
         }
 
         if (!strcmp(argv[i], "--verbose") || !strcmp(argv[i], "-v")) {

@@ -6,45 +6,51 @@
 #include <memory.h>
 #include <stdbool.h>
 
-uint32_t BLOCK_SIZE = 0;
-uint32_t DATA_SIZE = 0;
+uint64_t BLOCK_SIZE = 0;
+uint64_t DATA_SIZE = 0;
+
+uint64_t DISK_OFFSET = 0;
+
+void seek_to(FILE *disk, uint64_t pos) {
+    fseek(disk, (long)(DISK_OFFSET + pos), SEEK_SET);
+}
 
 int get_master_block(struct master_block *out, FILE *disk) {
     printfv("Reading masterblock.\n");
-    fseek(disk, 0, SEEK_SET);
+    seek_to(disk, 0);
     fread(out, 1, sizeof(struct master_block), disk);
     return 0;
 }
 
-int get_meta_block(uint32_t block, struct meta_block *out, FILE *disk) {
+int get_meta_block(uint64_t block, struct meta_block *out, FILE *disk) {
     printfv("Reading metablock at %d.\n", block);
-    fseek(disk, (BLOCK_SIZE * block), SEEK_SET);
+    seek_to(disk, (BLOCK_SIZE * block));
     fread(out, 1, sizeof(struct meta_block), disk);
     return 0;
 }
 
-int get_block(uint32_t block, struct block *out, FILE *disk) {
+int get_block(uint64_t block, struct block *out, FILE *disk) {
     printfv("Reading block at %d.\n", block);
-    fseek(disk, (BLOCK_SIZE * block), SEEK_SET);
+    seek_to(disk, (BLOCK_SIZE * block));
     fread(out, 1, sizeof(struct block), disk);
     return 0;
 }
 
-uint32_t get_next_block(uint32_t block, FILE *disk) {
+uint64_t get_next_block(uint64_t block, FILE *disk) {
     struct block read_block;
-    fseek(disk, (BLOCK_SIZE * block), SEEK_SET);
+    seek_to(disk, (BLOCK_SIZE * block));
     fread(&read_block, 1, sizeof(read_block), disk);
     return read_block.next;
 }
 
-uint32_t get_next_neighbour(uint32_t block, FILE *disk) {
+uint64_t get_next_neighbour(uint64_t block, FILE *disk) {
     struct meta_block read_block;
-    fseek(disk, (BLOCK_SIZE * block), SEEK_SET);
+    seek_to(disk, (BLOCK_SIZE * block));
     fread(&read_block, 1, sizeof(read_block), disk);
     return read_block.next;
 }
 
-int get_free_block(uint32_t start, FILE *disk) {
+int get_free_block(uint64_t start, FILE *disk) {
     struct master_block master_block;
     get_master_block(&master_block, disk);
     struct meta_block bitmap;
@@ -53,7 +59,7 @@ int get_free_block(uint32_t start, FILE *disk) {
     unsigned char *buffer = malloc(bitmap.size);
     read_file(&bitmap, buffer, disk);
 
-    for (uint32_t bit = start; bit < master_block.block_count; bit++) {
+    for (uint64_t bit = start; bit < master_block.block_count; bit++) {
         unsigned char mask = 1 << (bit % 8);
         if (!(buffer[bit / 8] & mask)) {
             free(buffer);
@@ -67,7 +73,7 @@ int get_free_block(uint32_t start, FILE *disk) {
     return -1;
 }
 
-int set_block_on_bitmap(uint32_t block, bool state, FILE *disk) {
+int set_block_on_bitmap(uint64_t block, bool state, FILE *disk) {
     struct master_block master_block;
     get_master_block(&master_block, disk);
     struct meta_block bitmap;
@@ -92,24 +98,24 @@ int set_block_on_bitmap(uint32_t block, bool state, FILE *disk) {
     return 0;
 }
 
-int write_block(uint32_t block, void *val, size_t total, FILE *disk) {
+int write_block(uint64_t block, void *val, size_t total, FILE *disk) {
     printfv("Writing to block at %d.\n", block);
-    fseek(disk, (BLOCK_SIZE * block), SEEK_SET);
+    seek_to(disk, (BLOCK_SIZE * block));
     fwrite(val, 1, total, disk);
     return BLOCK_SIZE;
 }
 
-int read_block(uint32_t block, void *out, FILE *disk) {
+int read_block(uint64_t block, void *out, FILE *disk) {
     printfv("Reading to block at %d.\n", block);
     int pos = (BLOCK_SIZE * block) + BLOCK_DATA_OFFSET;
     int to_read = BLOCK_SIZE - BLOCK_DATA_OFFSET;
 
-    fseek(disk, pos, SEEK_SET);
+    seek_to(disk, pos);
     fread(out, 1, to_read, disk);
     return to_read;
 }
 
-int remove_block(uint32_t block, FILE *disk) {
+int remove_block(uint64_t block, FILE *disk) {
     struct block empty;
     memset(&empty, 0, sizeof(empty));
     write_block(block, &empty, sizeof(empty), disk);
@@ -117,7 +123,7 @@ int remove_block(uint32_t block, FILE *disk) {
     return 0;
 }
 
-int remove_meta_block(uint32_t block, FILE *disk) {
+int remove_meta_block(uint64_t block, FILE *disk) {
     struct meta_block empty;
     memset(&empty, 0, sizeof(empty));
     write_block(block, &empty, sizeof(empty), disk);
@@ -166,7 +172,7 @@ int read_file(struct meta_block *file_meta_block, void *out, FILE *disk) {
     return total_to_read;
 }
 
-int write_file(uint32_t file_meta_block_n, void *in, size_t total, FILE *disk) {
+int write_file(uint64_t file_meta_block_n, void *in, size_t total, FILE *disk) {
     struct meta_block file_meta_block;
     get_meta_block(file_meta_block_n, &file_meta_block, disk);
     int block = file_meta_block.start;
@@ -244,7 +250,7 @@ int write_file(uint32_t file_meta_block_n, void *in, size_t total, FILE *disk) {
     return total;
 }
 
-int remove_file(uint32_t file_meta_block_n, FILE *disk) {
+int remove_file(uint64_t file_meta_block_n, FILE *disk) {
     if (file_meta_block_n == 1) {
         return -1;
     }

@@ -3,6 +3,7 @@
 #include "global.h"
 
 #include <stdint.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <memory.h>
@@ -20,6 +21,11 @@ int main(int argc, char **argv) {
 
         if (disk_found && !strstr(argv[i], "--")) {
             target_path = argv[i];
+        }
+
+        if (!strcmp(argv[i], "--offset") && i + 1 < argc) {
+            DISK_OFFSET = atoi(argv[++i]);
+            continue;
         }
 
         if (!strcmp(argv[i], "--verbose") || !strcmp(argv[i], "-v")) {
