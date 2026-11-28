@@ -23,13 +23,14 @@
 
 struct master_block {
     uint64_t magic;
-
     uint64_t block_size;
-
     uint64_t bitmap_metablock;
 
     uint64_t first_block;
     uint64_t block_count;
+
+    uint8_t uuid[16];
+    char volume_name[11];
 } __attribute__((packed));
 
 struct meta_block {
