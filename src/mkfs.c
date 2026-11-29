@@ -120,15 +120,9 @@ int main(int argc, char **argv) {
     printf("INFO: Creating filesystem root.\n");
     struct meta_block root;
     int root_n = get_free_block(1, disk);
-    memset(root.filename, 0, sizeof(root.filename));
-    memset(root.ext, 0, sizeof(root.ext));
+    memset(root, 0, sizeof(root));
     strcpy(root.filename, "root");
     root.is_dir = 1;
-
-    root.next = 0;
-    root.size = 0;
-    root.start = 0;
-    root.parent = 0;
 
     write_block(root_n, &root, sizeof(root), disk);
     set_block_on_bitmap(root_n, true, disk);
