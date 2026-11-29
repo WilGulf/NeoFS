@@ -120,7 +120,7 @@ int main(int argc, char **argv) {
     printf("INFO: Creating filesystem root.\n");
     struct meta_block root;
     int root_n = get_free_block(1, disk);
-    memset(root, 0, sizeof(root));
+    memset(&root, 0, sizeof(root));
     strcpy(root.filename, "root");
     root.is_dir = 1;
 
