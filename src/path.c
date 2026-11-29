@@ -97,7 +97,6 @@ int create_meta_block(int parent, bool is_dir, const char *name, FILE *disk) {
     new_block.parent = parent;
     new_block.size = 0;
     new_block.start = 0;
-    new_block.flags = 0;
     set_block_on_bitmap(new_block_n, true, disk);
 
     write_block(new_block_n, &new_block, sizeof(new_block), disk);
