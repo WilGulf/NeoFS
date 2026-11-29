@@ -74,8 +74,7 @@ int create_meta_block(int parent, bool is_dir, const char *name, FILE *disk) {
     }
 
     struct meta_block new_block;
-    memset(new_block.filename, 0, sizeof(new_block.filename));
-    memset(new_block.ext, 0, sizeof(new_block.ext));
+    memset(&new_block, 0, sizeof(new_block));
 
     char buffer[strlen(name) + 1];
     strcpy(buffer, name);
@@ -195,6 +194,10 @@ int get_parent_path_meta_block(char *path, FILE *disk) {
             continue;
         }
 
+        if (!path_part->next) {
+            goto out;
+        }
+
         if (found && !path_part->next) {
             res = curr_n; // File found
             goto out;
@@ -205,15 +208,11 @@ int get_parent_path_meta_block(char *path, FILE *disk) {
             goto out;
         }
 
-        if (!found && !path_part->next) {
-            res = -1;
-            goto out;
-        }
     }
 
 out:
     free_path_part(path_part);
-    return parent;
+    return res < 0 ? res : parent;
 }
 
 int get_path_meta_block(char *path, bool allow_creation, FILE *disk) {
