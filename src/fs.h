@@ -45,8 +45,6 @@ struct meta_block {
     uint64_t parent;
 
     // OS
-    uint8_t flags;
-
     uint8_t required_privilege_read;
     uint8_t required_privilege_write;
     uint8_t required_privilege_execute;
@@ -54,6 +52,11 @@ struct meta_block {
 
     uint32_t owner_pid;
     uint32_t owner_uid;
+    uint32_t owner_gid;
+
+    uint8_t permissions_owner;
+    uint8_t permissions_group;
+    uint8_t permissions_other;
 } __attribute__((packed));
 
 struct block {

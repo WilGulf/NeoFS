@@ -118,23 +118,10 @@ int main(int argc, char **argv) {
 
         struct meta_block meta_block;
         get_meta_block(meta_block_n, &meta_block, disk);
-        if (flags[0]) {
-            char *read = strchr(flags, 'r');
-            char *write = strchr(flags, 'w');
-            char *exec = strchr(flags, 'x');
-
-            if (read) {
-                meta_block.flags |= FLAG_R;
-            }
-            if (write) {
-                printf("DIRECTORY CAN'T BE WRITABLE\n");
-                return -1;
-            }
-            if (exec) {
-                printf("DIRECTORY CAN'T BE EXECUTABLE\n");
-                return -1;
-            }
-        }
+        
+        meta_block.permissions_owner = ((flags[0] == 'r') ? FLAG_R : 0) | ((flags[1] == 'w') ? FLAG_W : 0) | ((flags[2] == 'x') ? FLAG_X : 0);
+        meta_block.permissions_group = ((flags[3] == 'r') ? FLAG_R : 0) | ((flags[4] == 'w') ? FLAG_W : 0) | ((flags[5] == 'x') ? FLAG_X : 0);
+        meta_block.permissions_other = ((flags[6] == 'r') ? FLAG_R : 0) | ((flags[7] == 'w') ? FLAG_W : 0) | ((flags[8] == 'x') ? FLAG_X : 0);
 
         meta_block.required_privilege_read = priv_r;
         meta_block.required_privilege_write = priv_w;
