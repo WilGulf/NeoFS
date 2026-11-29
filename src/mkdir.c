@@ -39,7 +39,6 @@ int main(int argc, char **argv) {
     char *disk_path = "";
     char *flags = "";
 
-    char *name = "";
     char *target_path = "";
 
     uint8_t priv = 0;
@@ -81,6 +80,14 @@ int main(int argc, char **argv) {
         }
     }
 
+    char *name = strrchr(target_path, '/');
+    name = name ? name + 1 : target_path;
+
+    if (!name) {
+        printf("INVALID TRGT\n");
+        return -1;
+    }
+
     FILE *disk = fopen(disk_path, "rb+");
     if (disk) {
         if (fs_init(disk) != 0) {
@@ -93,9 +100,6 @@ int main(int argc, char **argv) {
             printf("PARENT OF NEW DISK NOT FOUND\n");
             return -1;
         }
-
-        char *name = strrchr(target_path, '/');
-        name = name ? name + 1 : target_path;
 
         int meta_block_n = create_meta_block(parent_n, true, name, disk);
         if (meta_block_n < 0) {
