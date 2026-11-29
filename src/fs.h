@@ -38,6 +38,13 @@ struct meta_block {
     char ext[3];
 
     uint8_t is_dir;
+    uint64_t size;
+
+    uint64_t start;
+    uint64_t next;
+    uint64_t parent;
+
+    // OS
     uint8_t flags;
 
     uint8_t required_privilege_read;
@@ -45,11 +52,8 @@ struct meta_block {
     uint8_t required_privilege_execute;
     uint64_t required_promises;
 
-    uint64_t size;
-
-    uint64_t start;
-    uint64_t next;
-    uint64_t parent;
+    uint32_t owner_pid;
+    uint32_t owner_uid;
 } __attribute__((packed));
 
 struct block {
