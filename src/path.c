@@ -135,7 +135,7 @@ int get_parent_path_meta_block(char *path, FILE *disk) {
     struct meta_block root;
     get_meta_block(master_block.first_block, &root, disk);
     
-    int parent = 0;
+    int parent = master_block.first_block;
 
     struct path_part *path_part = string_to_path(path);
     if (!path_part->part) {
