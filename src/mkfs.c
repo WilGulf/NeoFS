@@ -104,7 +104,6 @@ int main(int argc, char **argv) {
     bitmap.next = 0;
     bitmap.size = (total_blocks + 7) / 8;
     bitmap.start = 2;
-    bitmap.flags = 0;
     bitmap.start = 2;
     bitmap.parent = 0;
 
@@ -128,7 +127,6 @@ int main(int argc, char **argv) {
 
     root.next = 0;
     root.size = 0;
-    root.flags = 0;
     root.start = 0;
     root.parent = 0;
 
