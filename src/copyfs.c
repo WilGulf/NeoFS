@@ -3,41 +3,88 @@
 #include <stdlib.h>
 #include <string.h>
 #include <memory.h>
+#include <getopt.h>
 
 #include "fs.h"
 #include "path.h"
 #include "global.h"
 
+enum {
+    OPT_FLAGS = 256,
+    OPT_PRIV,
+    OPT_PROM,
+    OPT_OFFSET,
+    OPT_IF,
+    OPT_TRGT
+};
+
+static struct option long_options[] = {
+    {"help", no_argument, NULL, 'h'},
+    {"verbose", no_argument, NULL, 'v'},
+    {"disk", required_argument, NULL, 'd'},
+    {"flags", required_argument, NULL, OPT_FLAGS},
+    {"priv", required_argument, NULL, OPT_PRIV},
+    {"prom", required_argument, NULL, OPT_PROM},
+    {"offset", required_argument, NULL, OPT_OFFSET},
+
+    {"if", required_argument, NULL, OPT_IF},
+    {"trgt", required_argument, NULL, OPT_TRGT},
+    {NULL, 0, NULL, 0}
+};
+
+void print_help(void) {
+
+}
+
 int main(int argc, char **argv) {
+    int opt;
+
     char *disk_path = "";
     char *flags = "";
 
     char *input = "";
     char *target_path = "";
 
-    for (int i = 0; i < argc; i++) {
-        if (!strcmp(argv[i], "--disk") && i + 1 < argc) {
-            disk_path = argv[++i];
-        }
+    uint8_t priv = 0;
+    uint64_t prom = 0;
 
-        if (!strcmp(argv[i], "--flags") && i + 1 < argc) {
-            flags = argv[++i];
-        }
+    while ((opt = getopt_long(argc, argv, "hvd:", long_options, NULL)) != -1) {
+        switch (opt) {
+            case 'h':
+                print_help();
+                return 0;
 
-        if (!strncmp(argv[i], "if=", 3)) {
-            input = argv[i] + 3;
-        }
+            case 'v':
+                verbose = true;
+                break;
 
-        if (!strncmp(argv[i], "trgt=", 5)) {
-            target_path = argv[i] + 5;
-        }
+            case 'd':
+                disk_path = optarg;
+                break;
 
-        if (!strcmp(argv[i], "--offset") && i + 1 < argc) {
-            DISK_OFFSET = atoi(argv[++i]);
-        }
+            case OPT_FLAGS:
+                flags = optarg;
+                break;
 
-        if (!strcmp(argv[i], "--verbose") || !strcmp(argv[i], "-v")) {
-            verbose = true;
+            case OPT_PRIV:
+                priv = atoi(optarg);
+                break;
+
+            case OPT_PROM:
+                prom = atoi(optarg);
+                break;
+
+            case OPT_OFFSET:
+                DISK_OFFSET = atoi(optarg);
+                break;
+
+            case OPT_IF:
+                input = optarg;
+                break;
+
+            case OPT_TRGT:
+                target_path = optarg;
+                break;
         }
     }
 
@@ -86,9 +133,12 @@ int main(int argc, char **argv) {
             if (exec) {
                 meta_block.flags |= FLAG_X;
             }
-
-            write_block(meta_block_n, &meta_block, sizeof(meta_block), disk);
         }
+
+        meta_block.required_privilege = priv;
+        meta_block.required_promises = prom;
+
+        write_block(meta_block_n, &meta_block, sizeof(meta_block), disk);
 
 
         fclose(disk);

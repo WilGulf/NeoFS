@@ -126,6 +126,97 @@ int create_meta_block(int parent, bool is_dir, const char *name, FILE *disk) {
     return new_block_n;
 }
 
+int get_parent_path_meta_block(char *path, FILE *disk) {
+    int res = 0;
+
+    struct master_block master_block;
+    get_master_block(&master_block, disk);
+    
+    struct meta_block root;
+    get_meta_block(master_block.first_block, &root, disk);
+    
+    int parent = 0;
+
+    struct path_part *path_part = string_to_path(path);
+    if (!path_part->part) {
+        res = -1;
+        goto out;
+    }
+
+    struct meta_block curr;
+    struct meta_block dir;
+
+    int dir_n = master_block.first_block; // Dir being searched
+    int curr_n = root.start; // Inspected file in dir
+
+    get_meta_block(master_block.first_block, &dir, disk);
+
+    if (dir.start) {
+        curr_n = dir.start;
+        get_meta_block(curr_n, &curr, disk);
+    }
+
+    while (path_part->part) {
+        bool found = false;
+        while (1) {
+            if (!dir.start) {
+                break;
+            }
+
+            if (name_matches(&curr, path_part->part)) {
+                found = true;
+                break;
+            }
+
+            if (!curr.next) {
+                break;
+            }
+
+            curr_n = curr.next;
+            get_meta_block(curr_n, &curr, disk);
+        }
+
+        if (found && path_part->next) {
+            if (!curr.is_dir) {
+                res = -1;
+                goto out;
+            }
+
+            dir_n = curr_n; // Jump into new dir
+            get_meta_block(dir_n, &dir, disk);
+
+            parent = dir_n;
+
+            curr_n = dir.start; // Start next search on first child in new dir
+            if (curr_n) {
+                get_meta_block(curr_n, &curr, disk);
+            }
+
+            path_part = path_part->next; // Go to the next path_part
+            continue;
+        }
+
+        if (found && !path_part->next) {
+            res = curr_n; // File found
+            goto out;
+        }
+
+        if (!found && path_part->next) {
+            res = -1;
+            goto out;
+        }
+
+        if (!found && !path_part->next) {
+            res = -1;
+            goto out;
+        }
+    }
+
+out:
+    free_path_part(path_part);
+    return parent;
+}
+
 int get_path_meta_block(char *path, bool allow_creation, FILE *disk) {
     int res = 0;
 
@@ -198,18 +289,8 @@ int get_path_meta_block(char *path, bool allow_creation, FILE *disk) {
         }
 
         if (!found && path_part->next) {
-            if (!allow_creation) {
-                res = -1;
-                goto out;
-            }
-
-            int new_dir = create_meta_block(dir_n, true, path_part->part, disk);
-            
-            dir_n = new_dir;
-            get_meta_block(dir_n, &dir, disk);
-            curr_n = dir.start;
-            path_part = path_part->next;
-            continue;
+            res = -1;
+            goto out;
         }
 
         if (!found && !path_part->next) {
