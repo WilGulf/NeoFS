@@ -41,7 +41,9 @@ int main(int argc, char **argv) {
 
     char *target_path = "";
 
-    uint8_t priv = 0;
+    uint8_t priv_r = 0;
+    uint8_t priv_w = 0;
+    uint8_t priv_x = 0;
     uint64_t prom = 0;
 
     while ((opt = getopt_long(argc, argv, "hvd:", long_options, NULL)) != -1) {
@@ -63,7 +65,14 @@ int main(int argc, char **argv) {
                 break;
 
             case OPT_PRIV:
-                priv = atoi(optarg);
+                if (strlen(optarg) < 3) {
+                    printf("INVALID PRIVILGES\n");
+                    break;
+                }
+
+                priv_r = optarg[0] - '0';
+                priv_w = optarg[1] - '0';
+                priv_x = optarg[2] - '0';
                 break;
 
             case OPT_PROM:
@@ -127,7 +136,9 @@ int main(int argc, char **argv) {
             }
         }
 
-        meta_block.required_privilege = priv;
+        meta_block.required_privilege_read = priv_r;
+        meta_block.required_privilege_write = priv_w;
+        meta_block.required_privilege_execute = priv_x;
         meta_block.required_promises = prom;
 
         write_block(meta_block_n, &meta_block, sizeof(meta_block), disk);

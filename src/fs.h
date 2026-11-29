@@ -40,7 +40,9 @@ struct meta_block {
     uint8_t is_dir;
     uint8_t flags;
 
-    uint8_t required_privilege;
+    uint8_t required_privilege_read;
+    uint8_t required_privilege_write;
+    uint8_t required_privilege_execute;
     uint64_t required_promises;
 
     uint64_t size;
