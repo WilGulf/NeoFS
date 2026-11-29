@@ -15,7 +15,6 @@ enum {
     OPT_PROM,
     OPT_OFFSET,
     OPT_TRGT,
-    OPT_NAME
 };
 
 static struct option long_options[] = {
@@ -26,9 +25,7 @@ static struct option long_options[] = {
     {"priv", required_argument, NULL, OPT_PRIV},
     {"prom", required_argument, NULL, OPT_PROM},
     {"offset", required_argument, NULL, OPT_OFFSET},
-
     {"trgt", required_argument, NULL, OPT_TRGT},
-    {"name", required_argument, NULL, OPT_NAME},
     {NULL, 0, NULL, 0}
 };
 
@@ -81,10 +78,6 @@ int main(int argc, char **argv) {
             case OPT_TRGT:
                 target_path = optarg;
                 break;
-
-            case OPT_NAME:
-                name = optarg;
-                break;
         }
     }
 
@@ -100,6 +93,9 @@ int main(int argc, char **argv) {
             printf("PARENT OF NEW DISK NOT FOUND\n");
             return -1;
         }
+
+        char *name = strrchr(target_path, '/');
+        name = name ? name + 1 : target_path;
 
         int meta_block_n = create_meta_block(parent_n, true, name, disk);
         if (meta_block_n < 0) {
